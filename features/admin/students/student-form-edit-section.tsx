@@ -1,10 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
 import { useWatch, type Control, type FieldErrors, type UseFormSetValue } from 'react-hook-form'
 import { StudentFormEditExtras } from './student-form-edit-extras'
 import { JoinedAsField } from './joined-as-field'
-import { useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { localToday } from '@/utils/meeting-time'
 import type { EnrollmentStatus } from '@/lib/enrollment'
 import type { AdminSection } from '@/lib/permissions'
@@ -13,28 +11,13 @@ import type { StudentInput, UpdateStudentInput } from '@/lib/validations/student
 type FormValues = StudentInput | UpdateStudentInput
 
 interface StudentFormEditSectionProps {
-  studentId: string
   control: Control<FormValues>
   setValue: UseFormSetValue<FormValues>
   errors: FieldErrors<FormValues>
 }
 
-export function StudentFormEditSection({
-  studentId,
-  control,
-  setValue,
-  errors,
-}: StudentFormEditSectionProps) {
-  const { data: enrollments = [], isSuccess } = useGetCourseEnrollments()
+export function StudentFormEditSection({ control, setValue, errors }: StudentFormEditSectionProps) {
   const courseIds = (useWatch({ control, name: 'courseIds' }) as string[] | undefined) ?? []
-
-  useEffect(() => {
-    if (!isSuccess) return
-    const ids = enrollments
-      .filter((row) => row.student_id === studentId)
-      .map((row) => row.course_id)
-    setValue('courseIds', ids)
-  }, [enrollments, isSuccess, studentId, setValue])
 
   const roleValue = useWatch({ control, name: 'role' }) ?? ''
   const enrollmentStatus =

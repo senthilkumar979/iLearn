@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
@@ -11,6 +10,7 @@ import { FormFieldWrapper } from '@/components/shared/forms/form-field-wrapper'
 import { StudentFormSelects } from './student-form-selects'
 import { StudentFormEditSection } from './student-form-edit-section'
 import { toStudentUpdatePayload } from './student-form.helpers'
+import { useStudentEditReset } from './use-student-edit-reset'
 import {
   studentSchema,
   updateStudentSchema,
@@ -19,10 +19,8 @@ import {
 } from '@/lib/validations/student'
 import { useCreateStudent } from '@/services/students/use-create-student'
 import { useUpdateStudent } from '@/services/students/use-update-student'
-import { useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import type { IStudentEntity } from '@/services/students'
 import { getErrorMessage } from '@/utils/form'
-import { getEnrollmentStatus } from '@/lib/enrollment'
 import type { AdminSection } from '@/lib/permissions'
 
 interface StudentFormProps {
@@ -34,7 +32,6 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
   const isEdit = !!student
   const { mutateAsync: createStudent, isPending: creating } = useCreateStudent()
   const { mutateAsync: updateStudent, isPending: updating } = useUpdateStudent()
-  const { isSuccess: enrollmentsReady } = useGetCourseEnrollments()
   const isLoading = creating || updating
 
   const {
@@ -73,27 +70,7 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
   const department = useWatch({ control, name: 'department' }) ?? ''
   const domainInterest = useWatch({ control, name: 'domainInterest' }) ?? ''
   const roleValue = useWatch({ control, name: 'role' }) ?? ''
-
-  useEffect(() => {
-    if (!student) return
-    reset({
-      fullName: student.full_name ?? '',
-      email: student.email ?? '',
-      phone: student.phone ?? '',
-      studentCategory: (student.student_category as StudentInput['studentCategory']) ?? '',
-      department: student.department ?? '',
-      domainInterest: student.domain_interest ?? '',
-      role: student.role,
-      sectionPermissions: (student.section_permissions as AdminSection[] | null) ?? [],
-      enrollmentStatus: getEnrollmentStatus(student),
-      inactiveAt: student.inactive_at ?? '',
-      companyName: student.company_name ?? '',
-      companyRole: student.company_role ?? '',
-      companyLocation: student.company_location ?? '',
-      companyJoinedAt: student.company_joined_at ?? '',
-      courseIds: [],
-    })
-  }, [student, reset])
+  const enrollmentsReady = useStudentEditReset(student, reset, setValue)
 
   async function onSubmit(data: StudentInput | UpdateStudentInput) {
     try {
@@ -158,12 +135,7 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
       />
 
       {isEdit && student ? (
-        <StudentFormEditSection
-          studentId={student.id}
-          control={control}
-          setValue={setValue}
-          errors={errors}
-        />
+        <StudentFormEditSection control={control} setValue={setValue} errors={errors} />
       ) : null}
 
       {!isEdit && (
