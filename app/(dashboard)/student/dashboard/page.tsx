@@ -3,6 +3,7 @@
 import { useAuthStore } from '@/store/auth-store'
 import { PageHeader } from '@/components/shared/layout/page-header'
 import { StudentStats } from '@/features/student/dashboard/student-stats'
+import { ProgramJoinPanel } from '@/features/student/programs/program-join-panel'
 import { DashboardBlogs } from '@/features/blogs/dashboard-blogs'
 import { useGetMeetings } from '@/services/meetings/use-get-meetings'
 import { useGetStudentTasks } from '@/services/tasks/use-get-tasks'
@@ -62,6 +63,8 @@ export default function StudentDashboardPage() {
       />
 
       <StudentStats studentId={user.id} department={user.department} />
+
+      <ProgramJoinPanel />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-3">

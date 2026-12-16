@@ -389,15 +389,23 @@ as $$
   )
 $$;
 
+create or replace function public.can_join_program()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select public.get_my_role() in (
+    'Student'::public.user_role,
+    'Executive'::public.user_role
+  )
+$$;
+
 create policy "extra_courses_select" on public.extra_courses for select
   using (
     public.can_read_extra_courses()
-    or exists (
-      select 1
-      from public.student_course_enrollments e
-      where e.course_id = extra_courses.id
-        and e.student_id = auth.uid()
-    )
+    or public.can_join_program()
   );
 
 create policy "extra_courses_write" on public.extra_courses for insert
@@ -417,7 +425,10 @@ create policy "course_enrollments_select" on public.student_course_enrollments f
   );
 
 create policy "course_enrollments_insert" on public.student_course_enrollments for insert
-  with check (public.is_full_admin());
+  with check (
+    public.is_full_admin()
+    or (student_id = auth.uid() and public.can_join_program())
+  );
 
 create policy "course_enrollments_delete" on public.student_course_enrollments for delete
   using (public.is_full_admin());

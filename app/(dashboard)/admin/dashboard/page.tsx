@@ -5,6 +5,7 @@ import { EnrollmentOverview } from '@/features/admin/dashboard/enrollment-overvi
 import { AttendanceChart } from '@/features/admin/dashboard/attendance-chart'
 import { QuickActions } from '@/features/admin/dashboard/quick-actions'
 import { DashboardBlogs } from '@/features/blogs/dashboard-blogs'
+import { ExecutiveProgramJoin } from '@/features/admin/dashboard/executive-program-join'
 import { ROUTES } from '@/lib/constants'
 
 export const metadata: Metadata = { title: 'Admin Dashboard' }
@@ -18,6 +19,7 @@ export default function AdminDashboardPage() {
       />
 
       <DashboardStatsGrid />
+      <ExecutiveProgramJoin />
       <EnrollmentOverview />
 
       <div className="grid gap-4 lg:grid-cols-3">

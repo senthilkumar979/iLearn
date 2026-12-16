@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { BookOpen, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Select,
   SelectContent,
@@ -14,14 +15,13 @@ import { DataTable, type Column } from '@/components/shared/data-display/data-ta
 import { FormDialog } from '@/components/shared/forms/form-dialog'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { EmptyState } from '@/components/shared/feedback/empty-state'
-import { EnrollmentStatusLabel } from '@/components/shared/data-display/enrollment-status-label'
 import { CourseForm } from './course-form'
+import { CourseStudentsTable } from './course-students-table'
 import { useGetCourses, useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { useGetAllStudents } from '@/services/students/use-get-students'
 import { useAuthStore } from '@/store/auth-store'
 import { isFullAdmin } from '@/lib/permissions'
 import type { ICourseEntity } from '@/services/courses/courses.types'
-import type { IStudentEntity } from '@/services/students'
 
 export function CoursesPanel() {
   const { user } = useAuthStore()
@@ -68,47 +68,30 @@ export function CoursesPanel() {
           {
             key: 'actions',
             header: '',
+            className: 'pr-8 text-right',
             cell: (row: ICourseEntity) => (
-              <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(row)}>
-                <Pencil className="h-4 w-4" />
-                Edit
-              </Button>
+              <div className="flex justify-end">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Edit ${row.name}`}
+                        onClick={() => setEditing(row)}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent>Edit</TooltipContent>
+                </Tooltip>
+              </div>
             ),
           } satisfies Column<ICourseEntity>,
         ]
       : []),
-  ]
-
-  const studentColumns: Column<IStudentEntity>[] = [
-    {
-      key: 'name',
-      header: 'Student',
-      cell: (row) => <span className="text-sm font-medium">{row.full_name}</span>,
-    },
-    {
-      key: 'dept',
-      header: 'Department',
-      cell: (row) => <span className="text-sm">{row.department || '—'}</span>,
-    },
-    {
-      key: 'domain',
-      header: 'Domain',
-      cell: (row) => <span className="text-sm">{row.domain_interest || '—'}</span>,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      cell: (row) => (
-        <EnrollmentStatusLabel
-          is_active={row.is_active}
-          inactiveAt={row.inactive_at}
-          company_name={row.company_name}
-          companyRole={row.company_role}
-          companyLocation={row.company_location}
-          companyJoinedAt={row.company_joined_at}
-        />
-      ),
-    },
   ]
 
   if (isLoading) return <LoadingSkeleton />
@@ -166,7 +149,12 @@ export function CoursesPanel() {
               description="Enroll students from Edit student"
             />
           ) : (
-            <DataTable columns={studentColumns} data={enrolled} keyExtractor={(row) => row.id} />
+            <CourseStudentsTable
+              courseId={courseId}
+              programName={courses.find((course) => course.id === courseId)?.name ?? 'this program'}
+              students={enrolled}
+              canUnenroll={canWrite}
+            />
           )}
         </div>
       ) : null}
