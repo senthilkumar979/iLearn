@@ -46,6 +46,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     companyRole,
     companyLocation,
     companyJoinedAt,
+    courseIds,
   } = body
 
   if (role && !VALID_ROLES.includes(role)) {
@@ -147,6 +148,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       { message: 'Update failed. Check that your account role is Admin and the user exists.' },
       { status: 400 }
     )
+  }
+
+  if (Array.isArray(courseIds)) {
+    const ids = courseIds.filter((id: unknown): id is string => typeof id === 'string')
+    const { error: clearError } = await auth.supabase
+      .from('student_course_enrollments')
+      .delete()
+      .eq('student_id', id)
+    if (clearError) return NextResponse.json({ message: clearError.message }, { status: 400 })
+    if (ids.length) {
+      const { error: joinError } = await auth.supabase
+        .from('student_course_enrollments')
+        .insert(ids.map((courseId) => ({ student_id: id, course_id: courseId })))
+      if (joinError) return NextResponse.json({ message: joinError.message }, { status: 400 })
+    }
   }
 
   return NextResponse.json({ success: true })

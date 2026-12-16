@@ -10,6 +10,7 @@ import {
 } from '@/components/shared/data-display/feature-card'
 import { formatDate, formatTime, getMeetingLabel } from '@/utils/format'
 import { formatMeetingAudience } from '@/utils/meeting-audience'
+import { courseNameMap, useGetCourses } from '@/services/courses/use-get-courses'
 import type { IMeetingEntity } from '@/services/meetings'
 
 interface MeetingCardProps {
@@ -20,6 +21,7 @@ interface MeetingCardProps {
 }
 
 export function MeetingCard({ meeting, onEdit, onDelete, showJoin = false }: MeetingCardProps) {
+  const { data: courses = [] } = useGetCourses()
   const label = getMeetingLabel(meeting.meeting_date, meeting.end_time)
   const statusMap = {
     today: 'upcoming',
@@ -127,7 +129,12 @@ export function MeetingCard({ meeting, onEdit, onDelete, showJoin = false }: Mee
         <FeatureCardMeta icon={User} label={meeting.handled_by} className="sm:col-span-2" />
         <FeatureCardMeta
           icon={Users}
-          label={formatMeetingAudience(meeting.target_domains, meeting.target_student_ids)}
+          label={formatMeetingAudience(
+            meeting.target_domains,
+            meeting.target_student_ids,
+            meeting.target_course_ids,
+            courseNameMap(courses)
+          )}
           className="sm:col-span-2"
         />
       </div>

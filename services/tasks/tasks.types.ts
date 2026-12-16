@@ -10,6 +10,7 @@ export interface ITaskMutation {
   dueDate: string
   targetDomains?: MeetingDomain[]
   targetStudentIds?: string[]
+  targetCourseIds?: string[]
 }
 
 export interface ISubmissionMutation {

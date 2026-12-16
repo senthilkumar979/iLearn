@@ -3,7 +3,7 @@ import { DEPARTMENTS, DOMAIN_INTERESTS } from '@/lib/constants'
 import type { IStudentEntity } from '@/services/students'
 import type { EnrollmentGroups } from '../dashboard/enrollment-groups'
 
-export type ReportScope = 'all' | 'ssm' | 'non-ssm' | 'domain' | 'department'
+export type ReportScope = 'all' | 'ssm' | 'non-ssm' | 'domain' | 'department' | 'program'
 
 export interface EnrollmentReportQuery {
   from: string
@@ -11,9 +11,10 @@ export interface EnrollmentReportQuery {
   scope: ReportScope
   domain: string
   department: string
+  programId: string
 }
 
-const SCOPES: ReportScope[] = ['all', 'ssm', 'non-ssm', 'domain', 'department']
+const SCOPES: ReportScope[] = ['all', 'ssm', 'non-ssm', 'domain', 'department', 'program']
 
 export function defaultReportQuery(from: string, to: string): EnrollmentReportQuery {
   return {
@@ -22,6 +23,7 @@ export function defaultReportQuery(from: string, to: string): EnrollmentReportQu
     scope: 'all',
     domain: DOMAIN_INTERESTS[0],
     department: DEPARTMENTS[0],
+    programId: '',
   }
 }
 
@@ -34,6 +36,7 @@ export function parseReportQuery(
   const scope = SCOPES.includes(scopeValue as ReportScope) ? (scopeValue as ReportScope) : 'all'
   const domain = params.get('domain') || DOMAIN_INTERESTS[0]
   const department = params.get('department') || DEPARTMENTS[0]
+  const programId = params.get('program') || ''
   const from = params.get('from') || fallbackFrom
   const to = params.get('to') || fallbackTo
   return {
@@ -42,6 +45,7 @@ export function parseReportQuery(
     scope,
     domain,
     department,
+    programId,
   }
 }
 
@@ -50,14 +54,20 @@ export function reportScopeLabel(query: EnrollmentReportQuery) {
   if (query.scope === 'non-ssm') return 'Non SSM students'
   if (query.scope === 'domain') return `Domain: ${query.domain}`
   if (query.scope === 'department') return `Department: ${query.department}`
+  if (query.scope === 'program') return 'Selected program'
   return 'All students'
 }
 
-function matchesScope(student: IStudentEntity, query: EnrollmentReportQuery) {
+function matchesScope(
+  student: IStudentEntity,
+  query: EnrollmentReportQuery,
+  enrolledIds: Set<string>
+) {
   if (query.scope === 'ssm') return student.student_category === 'SSM Student'
   if (query.scope === 'non-ssm') return student.student_category === 'Other College'
   if (query.scope === 'domain') return student.domain_interest === query.domain
   if (query.scope === 'department') return student.department === query.department
+  if (query.scope === 'program') return enrolledIds.has(student.id)
   return true
 }
 
@@ -84,11 +94,15 @@ function inPeriod(student: IStudentEntity, status: EnrollmentStatus, from: strin
   return true
 }
 
-export function reportGroups(students: IStudentEntity[], query: EnrollmentReportQuery): EnrollmentGroups {
+export function reportGroups(
+  students: IStudentEntity[],
+  query: EnrollmentReportQuery,
+  enrolledIds: Set<string> = new Set()
+): EnrollmentGroups {
   const groups: EnrollmentGroups = { active: [], inactive: [], company: [] }
   for (const student of students) {
     if (student.role !== 'Student' && student.role !== 'Executive') continue
-    if (!matchesScope(student, query)) continue
+    if (!matchesScope(student, query, enrolledIds)) continue
     const status = statusOnDate(student, query.to)
     if (!status || !inPeriod(student, status, query.from, query.to)) continue
     if (student.role === 'Executive') {
@@ -130,5 +144,6 @@ export function reportSearch(query: EnrollmentReportQuery) {
   })
   if (query.scope === 'domain') params.set('domain', query.domain)
   if (query.scope === 'department') params.set('department', query.department)
+  if (query.scope === 'program') params.set('program', query.programId)
   return params.toString()
 }

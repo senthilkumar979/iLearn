@@ -1,5 +1,6 @@
 import { StatusBadge } from '@/components/shared/data-display/status-badge'
 import { getEnrollmentStatus, type EnrollmentFields } from '@/lib/enrollment'
+import { cn } from '@/utils/cn'
 import { formatDate } from '@/utils/format'
 
 interface EnrollmentStatusLabelProps extends EnrollmentFields {
@@ -7,6 +8,7 @@ interface EnrollmentStatusLabelProps extends EnrollmentFields {
   companyRole?: string | null
   companyLocation?: string | null
   companyJoinedAt?: string | null
+  className?: string
 }
 
 export function EnrollmentStatusLabel({
@@ -16,6 +18,7 @@ export function EnrollmentStatusLabel({
   companyRole,
   companyLocation,
   companyJoinedAt,
+  className,
 }: EnrollmentStatusLabelProps) {
   const status = getEnrollmentStatus({ is_active, company_name })
   const badge = status === 'company' ? 'Company' : status === 'inactive' ? 'Inactive' : 'Active'
@@ -35,7 +38,9 @@ export function EnrollmentStatusLabel({
         <p className="text-muted-foreground text-xs">{formatDate(inactiveAt)}</p>
       ) : null}
       {status === 'company' && companyLine ? (
-        <p className="text-muted-foreground text-xs">{companyLine}</p>
+        <p className={cn('text-muted-foreground max-w-56 text-xs whitespace-normal', className)}>
+          {companyLine}
+        </p>
       ) : null}
     </div>
   )

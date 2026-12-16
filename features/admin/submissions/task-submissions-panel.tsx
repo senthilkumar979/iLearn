@@ -12,6 +12,7 @@ import { SubmissionsDataTable, type SubmissionRow } from './submissions-table'
 import { UnsubmittedStudentsList } from './unsubmitted-students-list'
 import { useGetSubmissions } from '@/services/submissions/use-get-submissions'
 import { useGetAllStudents } from '@/services/students/use-get-students'
+import { courseIdsByStudent, useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { usePagination } from '@/hooks/use-pagination'
 import { filterRosterSubmissions, listUnsubmittedStudents } from './submission-roster'
 import type { SubmissionStatus } from '@/types/supabase.types'
@@ -22,6 +23,7 @@ interface TaskSubmissionsPanelProps {
   taskId: string
   targetDomains?: string[] | null
   targetStudentIds?: string[] | null
+  targetCourseIds?: string[] | null
 }
 
 type SubmissionsTab = 'submitted' | 'missing'
@@ -30,6 +32,7 @@ export function TaskSubmissionsPanel({
   taskId,
   targetDomains,
   targetStudentIds,
+  targetCourseIds,
 }: TaskSubmissionsPanelProps) {
   const { user } = useAuthStore()
   const canWrite = canMutate(user)
@@ -38,6 +41,7 @@ export function TaskSubmissionsPanel({
   const [statusFilter, setStatusFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [domainFilter, setDomainFilter] = useState('')
+  const [programId, setProgramId] = useState('')
   const [selected, setSelected] = useState<SubmissionRow | null>(null)
   const pagination = usePagination()
 
@@ -49,25 +53,43 @@ export function TaskSubmissionsPanel({
     domainInterest: domainFilter || undefined,
   })
   const { data: students = [], isLoading: loadingStudents } = useGetAllStudents()
+  const { data: enrollments = [] } = useGetCourseEnrollments()
+  const coursesByStudent = courseIdsByStudent(enrollments)
 
   const unsubmitted = useMemo(
     () =>
-      listUnsubmittedStudents(students, new Set(allSubmissions.map((s) => s.student_id)), {
-        targetDomains,
-        targetStudentIds,
-      }, {
-        department: departmentFilter,
-        domain: domainFilter,
-        search,
-      }),
-    [allSubmissions, students, targetDomains, targetStudentIds, departmentFilter, domainFilter, search]
+      listUnsubmittedStudents(
+        students,
+        new Set(allSubmissions.map((s) => s.student_id)),
+        { targetDomains, targetStudentIds, targetCourseIds },
+        {
+          department: departmentFilter,
+          domain: domainFilter,
+          programId,
+          search,
+        },
+        coursesByStudent
+      ),
+    [
+      allSubmissions,
+      students,
+      coursesByStudent,
+      targetDomains,
+      targetStudentIds,
+      targetCourseIds,
+      departmentFilter,
+      domainFilter,
+      programId,
+      search,
+    ]
   )
 
   const visibleSubmissions = useMemo(
-    () => filterRosterSubmissions(submissions, search),
-    [submissions, search]
+    () => filterRosterSubmissions(submissions, search, programId, coursesByStudent),
+    [submissions, search, programId, coursesByStudent]
   )
 
+  const filtersOn = !!(search || statusFilter || departmentFilter || domainFilter || programId)
   const total = visibleSubmissions.length
   const { page, totalPages, canPrev, canNext } = pagination.getState(total)
   const pageRows = pagination.paginate(visibleSubmissions as SubmissionRow[])
@@ -89,6 +111,7 @@ export function TaskSubmissionsPanel({
         statusFilter={statusFilter}
         departmentFilter={departmentFilter}
         domainFilter={domainFilter}
+        programId={programId}
         total={tab === 'missing' ? unsubmitted.length : total}
         resultLabel={tab === 'missing' ? 'not submitted' : 'submissions'}
         onSearchChange={(v) => {
@@ -107,6 +130,10 @@ export function TaskSubmissionsPanel({
           setDomainFilter(v)
           pagination.reset()
         }}
+        onProgramChange={(v) => {
+          setProgramId(v)
+          pagination.reset()
+        }}
       />
 
       {tab === 'submitted' ? (
@@ -116,13 +143,9 @@ export function TaskSubmissionsPanel({
           ) : !visibleSubmissions.length ? (
             <EmptyState
               icon={ClipboardList}
-              title={
-                search || statusFilter || departmentFilter || domainFilter
-                  ? 'No matching submissions'
-                  : 'No submissions for this task'
-              }
+              title={filtersOn ? 'No matching submissions' : 'No submissions for this task'}
               description={
-                search || statusFilter || departmentFilter || domainFilter
+                filtersOn
                   ? 'Try adjusting your filters'
                   : 'Submissions will appear here once students submit their work'
               }
@@ -152,7 +175,7 @@ export function TaskSubmissionsPanel({
         <UnsubmittedStudentsList
           students={unsubmitted}
           isLoading={loadingAll || loadingStudents}
-          filtered={!!(search || departmentFilter || domainFilter)}
+          filtered={filtersOn}
         />
       )}
 

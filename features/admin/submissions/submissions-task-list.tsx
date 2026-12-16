@@ -16,6 +16,7 @@ import {
   type SubmissionTaskFiltersState,
 } from './submissions-task-filters'
 import { useGetAllStudents } from '@/services/students/use-get-students'
+import { courseIdsByStudent, useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { formatDate } from '@/utils/format'
 import { isAudienceForStudent } from '@/utils/meeting-audience'
 import { isRosterStudent } from '@/lib/enrollment'
@@ -39,7 +40,8 @@ function notSubmittedCount(
     domain_interest: string | null
     is_active?: boolean | null
     company_name?: string | null
-  }[]
+  }[],
+  courseIdsByStudentId: Map<string, string[]>
 ) {
   const submittedIds = new Set((task.task_submissions ?? []).map((s) => s.student_id))
   return students.filter(
@@ -50,17 +52,25 @@ function notSubmittedCount(
         {
           targetDomains: task.target_domains,
           targetStudentIds: task.target_student_ids,
+          targetCourseIds: task.target_course_ids,
         },
-        { id: student.id, domainInterest: student.domain_interest }
+        {
+          id: student.id,
+          domainInterest: student.domain_interest,
+          courseIds: courseIdsByStudentId.get(student.id),
+        }
       )
   ).length
 }
 
 export function SubmissionsTaskList({ tasks, isLoading, onSelect }: SubmissionsTaskListProps) {
   const { data: students = [], isLoading: loadingStudents } = useGetAllStudents()
+  const { data: enrollments = [] } = useGetCourseEnrollments()
+  const coursesByStudent = courseIdsByStudent(enrollments)
   const [filters, setFilters] = useState<SubmissionTaskFiltersState>({
     time: 'active',
     domain: 'All',
+    programId: '',
     search: '',
     dateFrom: '',
     dateTo: '',
@@ -81,7 +91,11 @@ export function SubmissionsTaskList({ tasks, isLoading, onSelect }: SubmissionsT
   const overdue = matched.filter((task) => isTaskOverdue(task.due_date))
   const visible = filters.time === 'active' ? active : overdue
   const filtersActive =
-    filters.domain !== 'All' || !!filters.search || !!filters.dateFrom || !!filters.dateTo
+    filters.domain !== 'All' ||
+    !!filters.programId ||
+    !!filters.search ||
+    !!filters.dateFrom ||
+    !!filters.dateTo
 
   return (
     <div className="space-y-4">
@@ -119,7 +133,7 @@ export function SubmissionsTaskList({ tasks, isLoading, onSelect }: SubmissionsT
             const submissions = (task.task_submissions ?? []).filter((s) =>
               rosterIds.has(s.student_id)
             )
-            const missing = notSubmittedCount(task, students)
+            const missing = notSubmittedCount(task, students, coursesByStudent)
             const taskOverdue = isTaskOverdue(task.due_date)
 
             return (

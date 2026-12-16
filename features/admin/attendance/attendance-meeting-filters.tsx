@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DOMAIN_INTERESTS, type DomainInterest } from '@/lib/constants'
 
 export type AttendanceTimeFilter = 'today' | 'past'
@@ -18,6 +19,7 @@ export type AttendanceDomainFilter = 'All' | DomainInterest
 export interface AttendanceFiltersState {
   time: AttendanceTimeFilter
   domain: AttendanceDomainFilter
+  programId: string
   search: string
   dateFrom: string
   dateTo: string
@@ -87,6 +89,11 @@ export function AttendanceMeetingFilters({
             ))}
           </SelectContent>
         </Select>
+        <ProgramFilter
+          value={filters.programId}
+          onChange={(programId) => onChange('programId', programId)}
+          className="w-44"
+        />
       </div>
 
       <FilterPills

@@ -23,6 +23,17 @@ async function fetchStudents(filters: IStudentFilters) {
     query = query.eq('domain_interest', filters.domainInterest)
   }
 
+  if (filters.courseId) {
+    const { data: enrolled, error: enrollmentError } = await supabase
+      .from('student_course_enrollments')
+      .select('student_id')
+      .eq('course_id', filters.courseId)
+    if (enrollmentError) throw enrollmentError
+    const ids = (enrolled ?? []).map((row) => row.student_id)
+    if (!ids.length) return { data: [], total: 0 }
+    query = query.in('id', ids)
+  }
+
   if (filters.studentCategory) {
     query = query.eq('student_category', filters.studentCategory)
   }

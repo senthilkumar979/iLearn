@@ -49,6 +49,7 @@ export function MeetingEditSheet({ meeting, open, onOpenChange }: MeetingEditShe
       attendanceMandatory: meeting.attendance_mandatory ?? true,
       targetDomains: (meeting.target_domains as MeetingDomain[] | null) ?? [],
       targetStudentIds: meeting.target_student_ids ?? [],
+      targetCourseIds: meeting.target_course_ids ?? [],
     })
   }, [meeting, reset])
 

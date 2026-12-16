@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { requirePermission } from '@/lib/api/require-admin'
-import { toDbTargetDomains, toDbTargetStudentIds } from '@/utils/meeting-audience'
+import {
+  toDbTargetCourseIds,
+  toDbTargetDomains,
+  toDbTargetStudentIds,
+} from '@/utils/meeting-audience'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission('tasks')
@@ -8,7 +12,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const { id } = await params
   const body = await request.json()
-  const { title, description, assignedBy, dueDate, targetDomains, targetStudentIds } = body
+  const {
+    title,
+    description,
+    assignedBy,
+    dueDate,
+    targetDomains,
+    targetStudentIds,
+    targetCourseIds,
+  } = body
 
   if (!title || !dueDate || !assignedBy) {
     return NextResponse.json(
@@ -23,6 +35,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const studentIds = toDbTargetStudentIds(
     Array.isArray(targetStudentIds) ? (targetStudentIds as string[]) : undefined
   )
+  const courseIds = toDbTargetCourseIds(
+    Array.isArray(targetCourseIds) ? (targetCourseIds as string[]) : undefined
+  )
 
   const { data, error } = await auth.supabase
     .from('tasks')
@@ -33,6 +48,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       due_date: dueDate,
       target_domains: domains,
       target_student_ids: studentIds,
+      target_course_ids: courseIds,
     })
     .eq('id', id)
     .select('id')

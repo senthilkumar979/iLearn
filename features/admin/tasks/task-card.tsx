@@ -10,6 +10,7 @@ import {
 import { StatusBadge } from '@/components/shared/data-display/status-badge'
 import { formatDate } from '@/utils/format'
 import { formatAudience } from '@/utils/meeting-audience'
+import { courseNameMap, useGetCourses } from '@/services/courses/use-get-courses'
 import { isTaskOverdue } from '@/utils/meeting-time'
 import type { ITaskEntity } from '@/services/tasks'
 
@@ -20,6 +21,7 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
+  const { data: courses = [] } = useGetCourses()
   const overdue = isTaskOverdue(task.due_date)
 
   return (
@@ -72,7 +74,12 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
         ) : null}
         <FeatureCardMeta
           icon={Users}
-          label={formatAudience(task.target_domains, task.target_student_ids)}
+          label={formatAudience(
+            task.target_domains,
+            task.target_student_ids,
+            task.target_course_ids,
+            courseNameMap(courses)
+          )}
           className={task.assigned_by ? 'sm:col-span-2' : undefined}
         />
       </div>

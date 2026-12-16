@@ -54,6 +54,7 @@ create table public.meetings (
   meet_url     text,
   target_domains text[],   -- null/empty = unrestricted by domain
   target_student_ids uuid[], -- specific invitees; OR with domains; both empty = all
+  target_course_ids uuid[], -- extra courses; OR with domains and student ids
   created_by   uuid not null references public.profiles(id) on delete set null,
   created_at   timestamptz not null default now()
 );
@@ -84,12 +85,29 @@ create table public.tasks (
   due_date    date not null,
   target_domains text[],
   target_student_ids uuid[],
+  target_course_ids uuid[],
   created_by  uuid not null references public.profiles(id) on delete set null,
   created_at  timestamptz not null default now()
 );
 
 create index idx_tasks_due_date   on public.tasks(due_date);
 create index idx_tasks_created_by on public.tasks(created_by);
+
+-- ── Table: extra_courses ────────────────────────────────────
+create table public.extra_courses (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  handled_by text not null,
+  created_at timestamptz not null default now()
+);
+
+-- ── Table: student_course_enrollments ───────────────────────
+create table public.student_course_enrollments (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  course_id  uuid not null references public.extra_courses(id) on delete cascade,
+  joined_at  timestamptz not null default now(),
+  primary key (student_id, course_id)
+);
 
 -- ── Table: task_submissions ─────────────────────────────────
 create table public.task_submissions (
@@ -177,6 +195,8 @@ alter table public.task_submissions  enable row level security;
 alter table public.notifications     enable row level security;
 alter table public.blogs             enable row level security;
 alter table public.videos            enable row level security;
+alter table public.extra_courses     enable row level security;
+alter table public.student_course_enrollments enable row level security;
 
 -- ── Helper function: get current user role ───────────────────
 create or replace function public.get_my_role()
@@ -186,6 +206,16 @@ security definer
 stable
 as $$
   select role from public.profiles where id = auth.uid()
+$$;
+
+create or replace function public.is_full_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select public.get_my_role() in ('Admin'::public.user_role, 'SuperAdmin'::public.user_role)
 $$;
 
 create or replace function public.has_section_permission(perm text)
@@ -342,6 +372,55 @@ begin
   return new_count;
 end;
 $$;
+
+-- ── RLS Policies: extra courses ──────────────────────────────
+create or replace function public.can_read_extra_courses()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select public.get_my_role() in (
+    'Admin'::public.user_role,
+    'SuperAdmin'::public.user_role,
+    'Staff'::public.user_role,
+    'Executive'::public.user_role
+  )
+$$;
+
+create policy "extra_courses_select" on public.extra_courses for select
+  using (
+    public.can_read_extra_courses()
+    or exists (
+      select 1
+      from public.student_course_enrollments e
+      where e.course_id = extra_courses.id
+        and e.student_id = auth.uid()
+    )
+  );
+
+create policy "extra_courses_write" on public.extra_courses for insert
+  with check (public.is_full_admin());
+
+create policy "extra_courses_update" on public.extra_courses for update
+  using (public.is_full_admin())
+  with check (public.is_full_admin());
+
+create policy "extra_courses_delete" on public.extra_courses for delete
+  using (public.is_full_admin());
+
+create policy "course_enrollments_select" on public.student_course_enrollments for select
+  using (
+    public.can_read_extra_courses()
+    or student_id = auth.uid()
+  );
+
+create policy "course_enrollments_insert" on public.student_course_enrollments for insert
+  with check (public.is_full_admin());
+
+create policy "course_enrollments_delete" on public.student_course_enrollments for delete
+  using (public.is_full_admin());
 
 -- ── Storage RLS: avatars ─────────────────────────────────────
 create policy "avatar_public_read" on storage.objects for select

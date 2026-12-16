@@ -23,6 +23,7 @@ interface DataTableProps<T> {
   keyExtractor: (row: T) => string
   emptyState?: ReactNode
   className?: string
+  tableClassName?: string
   /** Use fixed column widths when columns define width classes */
   fixedLayout?: boolean
 }
@@ -33,11 +34,12 @@ export function DataTable<T>({
   keyExtractor,
   emptyState,
   className,
+  tableClassName,
   fixedLayout = false,
 }: DataTableProps<T>) {
   return (
     <div className={cn('bg-card w-full overflow-hidden rounded-xl border', className)}>
-      <Table className={fixedLayout ? 'table-fixed' : undefined}>
+      <Table className={cn(fixedLayout && 'table-fixed', tableClassName)}>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             {columns.map((col) => (

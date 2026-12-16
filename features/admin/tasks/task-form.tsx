@@ -41,11 +41,13 @@ export function TaskForm({ task, onSuccess }: TaskFormProps) {
       dueDate: '',
       targetDomains: [],
       targetStudentIds: [],
+      targetCourseIds: [],
     },
   })
 
   const targetDomains = useWatch({ control, name: 'targetDomains' }) ?? []
   const targetStudentIds = useWatch({ control, name: 'targetStudentIds' }) ?? []
+  const targetCourseIds = useWatch({ control, name: 'targetCourseIds' }) ?? []
 
   useEffect(() => {
     reset({
@@ -55,6 +57,7 @@ export function TaskForm({ task, onSuccess }: TaskFormProps) {
       dueDate: toDateInputValue(task?.due_date),
       targetDomains: (task?.target_domains as MeetingDomain[] | null) ?? [],
       targetStudentIds: task?.target_student_ids ?? [],
+      targetCourseIds: task?.target_course_ids ?? [],
     })
   }, [task, reset])
 
@@ -81,11 +84,7 @@ export function TaskForm({ task, onSuccess }: TaskFormProps) {
           error={errors.assignedBy}
           required
         >
-          <Input
-            id="assignedBy"
-            placeholder="Senthil Kumar"
-            {...register('assignedBy')}
-          />
+          <Input id="assignedBy" placeholder="Senthil Kumar" {...register('assignedBy')} />
         </FormFieldWrapper>
       </div>
 
@@ -104,11 +103,13 @@ export function TaskForm({ task, onSuccess }: TaskFormProps) {
 
       <AudiencePicker
         label="Assigned to"
-        description="All students, domain groups, and/or specific people. Groups and people combine."
+        description="All students, domain groups, programs, and/or specific people. These combine."
         domains={targetDomains}
         studentIds={targetStudentIds}
+        courseIds={targetCourseIds}
         onDomainsChange={(domains) => setValue('targetDomains', domains, { shouldValidate: true })}
         onStudentIdsChange={(ids) => setValue('targetStudentIds', ids, { shouldValidate: true })}
+        onCourseIdsChange={(ids) => setValue('targetCourseIds', ids, { shouldValidate: true })}
         error={errors.targetDomains ?? errors.targetStudentIds}
       />
 

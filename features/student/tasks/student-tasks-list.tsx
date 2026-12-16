@@ -1,74 +1,63 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Calendar, BookOpen, User } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/shared/data-display/status-badge'
-import {
-  FeatureCard,
-  FeatureCardDateBlock,
-  FeatureCardMeta,
-} from '@/components/shared/data-display/feature-card'
-import { SubmissionReviewMeta } from '@/components/shared/data-display/submission-review-meta'
+import { BookOpen } from 'lucide-react'
 import { FilterPills } from '@/components/shared/forms/filter-pills'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { FormDialog } from '@/components/shared/forms/form-dialog'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { EmptyState } from '@/components/shared/feedback/empty-state'
 import { SubmissionForm } from './submission-form'
-import { TaskSubmissionLinks } from './task-submission-links'
+import { StudentTaskCard, type StudentTaskSubmission } from './student-task-card'
 import { useGetStudentTasks } from '@/services/tasks/use-get-tasks'
+import { useStudentCourseIds } from '@/services/courses/use-get-courses'
 import { useAuthStore } from '@/store/auth-store'
-import { formatDate } from '@/utils/format'
 import { isTaskOverdue } from '@/utils/meeting-time'
-import type { SubmissionStatus } from '@/types/supabase.types'
+import { matchesProgramFilter } from '@/utils/meeting-audience'
 
 type TaskTimeFilter = 'active' | 'overdue'
 
-interface Submission {
-  id: string
-  student_id: string
-  status: SubmissionStatus
-  github_url: string | null
-  google_doc_url: string | null
-  medium_blog_url: string | null
-  other_url: string | null
-  remarks: string | null
-  feedback: string | null
-  reviewed_by_name: string | null
-  reviewed_at: string | null
-}
-
 export function StudentTasksList() {
   const { user } = useAuthStore()
+  const { courseIds } = useStudentCourseIds(user?.id)
   const { data: tasks = [], isLoading } = useGetStudentTasks(
     user?.id ?? '',
-    user?.domainInterest ?? null
+    user?.domainInterest ?? null,
+    courseIds
   )
   const [time, setTime] = useState<TaskTimeFilter>('active')
+  const [programId, setProgramId] = useState('')
   const [submitTaskId, setSubmitTaskId] = useState<string | null>(null)
-  const active = useMemo(() => tasks.filter((t) => !isTaskOverdue(t.due_date)), [tasks])
-  const overdueTasks = useMemo(() => tasks.filter((t) => isTaskOverdue(t.due_date)), [tasks])
+  const scoped = useMemo(
+    () => tasks.filter((task) => matchesProgramFilter(task.target_course_ids, programId)),
+    [tasks, programId]
+  )
+  const active = useMemo(() => scoped.filter((t) => !isTaskOverdue(t.due_date)), [scoped])
+  const overdueTasks = useMemo(() => scoped.filter((t) => isTaskOverdue(t.due_date)), [scoped])
   const visible = time === 'active' ? active : overdueTasks
 
   if (!user) return null
 
   const taskForSubmit = tasks.find((t) => t.id === submitTaskId)
   const existingSubmission = taskForSubmit?.task_submissions?.find(
-    (s: Submission) => s.student_id === user.id
-  ) as Submission | undefined
+    (s: StudentTaskSubmission) => s.student_id === user.id
+  ) as StudentTaskSubmission | undefined
 
   return (
     <>
       <div className="space-y-4">
-        <FilterPills
-          aria-label="Task time"
-          value={time}
-          onChange={setTime}
-          options={[
-            { value: 'active', label: `Active (${active.length})` },
-            { value: 'overdue', label: `Overdue (${overdueTasks.length})` },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterPills
+            aria-label="Task time"
+            value={time}
+            onChange={setTime}
+            options={[
+              { value: 'active', label: `Active (${active.length})` },
+              { value: 'overdue', label: `Overdue (${overdueTasks.length})` },
+            ]}
+          />
+          <ProgramFilter value={programId} onChange={setProgramId} />
+        </div>
 
         {isLoading ? (
           <LoadingSkeleton />
@@ -92,94 +81,19 @@ export function StudentTasksList() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((task) => {
               const submission = task.task_submissions?.find(
-                (s: Submission) => s.student_id === user.id
-              ) as Submission | undefined
-
-              const overdue = isTaskOverdue(task.due_date)
-              // Within due date: submit or edit Pending. After overdue: no submit/edit button.
-              const canSubmitOrEdit = !overdue && (!submission || submission.status === 'Pending')
-
-              const footer = canSubmitOrEdit ? (
-                <Button size="sm" className="w-full" onClick={() => setSubmitTaskId(task.id)}>
-                  {submission ? 'Edit Submission' : 'Submit Task'}
-                </Button>
-              ) : undefined
+                (s: StudentTaskSubmission) => s.student_id === user.id
+              ) as StudentTaskSubmission | undefined
 
               return (
-                <FeatureCard
+                <StudentTaskCard
                   key={task.id}
-                  accent={
-                    overdue && !submission
-                      ? 'danger'
-                      : submission?.status === 'Approved'
-                        ? 'success'
-                        : 'brand'
-                  }
-                  highlighted={overdue && !submission}
-                  footer={footer}
-                >
-                  <div className="flex items-start gap-3">
-                    <FeatureCardDateBlock
-                      day={formatDate(task.due_date, 'dd')}
-                      month={formatDate(task.due_date, 'MMM')}
-                      weekday={formatDate(task.due_date, 'EEE')}
-                      tone={overdue && !submission ? 'danger' : 'brand'}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1.5 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {submission ? <StatusBadge status={submission.status} /> : null}
-                          {overdue ? <StatusBadge status="overdue" /> : null}
-                        </div>
-                        {submission && (
-                          <SubmissionReviewMeta
-                            status={submission.status}
-                            reviewedByName={submission.reviewed_by_name}
-                            reviewedAt={submission.reviewed_at}
-                          />
-                        )}
-                      </div>
-                      <h3 className="text-base leading-snug font-semibold">{task.title}</h3>
-                      {task.description && (
-                        <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
-                          {task.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <FeatureCardMeta
-                      icon={Calendar}
-                      label={`Due ${formatDate(task.due_date)}${overdue ? ' (Overdue)' : ''}`}
-                      tone={overdue ? 'danger' : 'default'}
-                    />
-                    {task.assigned_by ? (
-                      <FeatureCardMeta icon={User} label={`Assigned by ${task.assigned_by}`} />
-                    ) : null}
-                    {overdue ? (
-                      <p className="text-destructive text-xs font-medium">
-                        {submission
-                          ? 'Due date has passed — editing is closed.'
-                          : 'Due date has passed — submissions are closed.'}
-                      </p>
-                    ) : null}
-                    {submission?.feedback && (
-                      <div className="border-border/70 bg-muted/40 text-muted-foreground rounded-lg border p-2.5 text-xs">
-                        <p className="text-foreground mb-1 font-medium">Feedback</p>
-                        <p>{submission.feedback}</p>
-                      </div>
-                    )}
-                    {submission && (
-                      <TaskSubmissionLinks
-                        githubUrl={submission.github_url}
-                        googleDocUrl={submission.google_doc_url}
-                        mediumBlogUrl={submission.medium_blog_url}
-                        otherUrl={submission.other_url}
-                      />
-                    )}
-                  </div>
-                </FeatureCard>
+                  title={task.title}
+                  description={task.description}
+                  dueDate={task.due_date}
+                  assignedBy={task.assigned_by}
+                  submission={submission}
+                  onSubmit={() => setSubmitTaskId(task.id)}
+                />
               )
             })}
           </div>

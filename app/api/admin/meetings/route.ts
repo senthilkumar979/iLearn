@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server'
 import { requirePermission } from '@/lib/api/require-admin'
 import { notifyStudentsByDomains } from '@/lib/notifications/notify-students'
-import { toDbTargetDomains, toDbTargetStudentIds } from '@/utils/meeting-audience'
+import {
+  toDbTargetCourseIds,
+  toDbTargetDomains,
+  toDbTargetStudentIds,
+} from '@/utils/meeting-audience'
 
 export async function POST(request: Request) {
   const auth = await requirePermission('meetings')
@@ -19,6 +23,7 @@ export async function POST(request: Request) {
     attendanceMandatory,
     targetDomains,
     targetStudentIds,
+    targetCourseIds,
   } = body
 
   if (!title || !handledBy || !meetingDate || !startTime || !endTime) {
@@ -30,6 +35,9 @@ export async function POST(request: Request) {
   )
   const studentIds = toDbTargetStudentIds(
     Array.isArray(targetStudentIds) ? (targetStudentIds as string[]) : undefined
+  )
+  const courseIds = toDbTargetCourseIds(
+    Array.isArray(targetCourseIds) ? (targetCourseIds as string[]) : undefined
   )
 
   const { data, error } = await auth.supabase
@@ -45,6 +53,7 @@ export async function POST(request: Request) {
       attendance_mandatory: attendanceMandatory !== false,
       target_domains: domains,
       target_student_ids: studentIds,
+      target_course_ids: courseIds,
       created_by: auth.user.id,
     })
     .select('id')
@@ -55,6 +64,7 @@ export async function POST(request: Request) {
   await notifyStudentsByDomains({
     targetDomains: domains,
     targetStudentIds: studentIds,
+    targetCourseIds: courseIds,
     title: `New meeting: ${title}`,
     body: `${meetingDate} · ${startTime}–${endTime} · ${handledBy}`,
     type: 'meeting',

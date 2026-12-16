@@ -33,6 +33,7 @@ export function AttendanceMobileRoster({ meeting, onBack }: AttendanceMobileRost
         meetingDate={meeting.meeting_date}
         targetDomains={meeting.target_domains}
         targetStudentIds={meeting.target_student_ids}
+        targetCourseIds={meeting.target_course_ids}
       />
     </div>
   )

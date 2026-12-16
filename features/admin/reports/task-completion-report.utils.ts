@@ -48,6 +48,7 @@ interface StudentInput {
   email: string
   department: string | null
   domain_interest: string | null
+  courseIds?: string[]
   is_active?: boolean | null
   inactive_at?: string | null
   company_name?: string | null
@@ -62,6 +63,7 @@ interface TaskInput {
   due_date: string
   target_domains: string[] | null
   target_student_ids: string[] | null
+  target_course_ids: string[] | null
 }
 
 interface SubmissionInput {
@@ -89,8 +91,9 @@ export function buildTaskDetailRows(
           {
             targetDomains: task.target_domains,
             targetStudentIds: task.target_student_ids,
+            targetCourseIds: task.target_course_ids,
           },
-          { id: student.id, domainInterest: student.domain_interest }
+          { id: student.id, domainInterest: student.domain_interest, courseIds: student.courseIds }
         )
       ) {
         continue

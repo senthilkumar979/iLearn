@@ -31,6 +31,7 @@ import { taskSummaryExportRows } from './report-export-rows'
 export function TaskCompletionReport() {
   const [department, setDepartment] = useState('')
   const [domain, setDomain] = useState('')
+  const [courseId, setCourseId] = useState('')
   const [studentId, setStudentId] = useState('')
   const [fullReport, setFullReport] = useState(false)
   const [fromMonth, setFromMonth] = useState(currentMonthValue)
@@ -41,7 +42,15 @@ export function TaskCompletionReport() {
   const periodKey = reportPeriodLabel(fullReport, fromMonth, toMonth)
 
   const { data: rows = [], isLoading } = useQuery({
-    queryKey: [QUERY_KEYS.reportsTasks, periodKey, department, domain, studentId, students],
+    queryKey: [
+      QUERY_KEYS.reportsTasks,
+      periodKey,
+      department,
+      domain,
+      courseId,
+      studentId,
+      students,
+    ],
     queryFn: () =>
       fetchTaskDetailRows({
         supabase: getSupabaseBrowserClient(),
@@ -51,6 +60,7 @@ export function TaskCompletionReport() {
         toMonth,
         department,
         domain,
+        courseId,
         studentId,
       }),
     enabled: students.length > 0,
@@ -76,6 +86,7 @@ export function TaskCompletionReport() {
         studentId={studentId}
         department={department}
         domain={domain}
+        courseId={courseId}
         students={students}
         canExport={rows.length > 0}
         onFullReportChange={(v) => {
@@ -101,6 +112,10 @@ export function TaskCompletionReport() {
         }}
         onDomainChange={(v) => {
           setDomain(v)
+          pagination.reset()
+        }}
+        onCourseChange={(v) => {
+          setCourseId(v)
           pagination.reset()
         }}
         onExport={handleExport}

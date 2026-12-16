@@ -26,12 +26,14 @@ export interface IStudentUpdateMutation {
   companyRole?: string | null
   companyLocation?: string | null
   companyJoinedAt?: string | null
+  courseIds?: string[]
 }
 
 export interface IStudentFilters {
   search?: string
   department?: string
   domainInterest?: string
+  courseId?: string
   studentCategory?: string
   enrollment?: 'active' | 'inactive' | 'company'
   page?: number

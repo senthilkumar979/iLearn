@@ -10,7 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DOMAIN_INTERESTS, type DomainInterest } from '@/lib/constants'
+import { matchesProgramFilter } from '@/utils/meeting-audience'
 
 export type SubmissionTaskTime = 'active' | 'overdue'
 export type SubmissionTaskDomain = 'All' | DomainInterest
@@ -18,6 +20,7 @@ export type SubmissionTaskDomain = 'All' | DomainInterest
 export interface SubmissionTaskFiltersState {
   time: SubmissionTaskTime
   domain: SubmissionTaskDomain
+  programId: string
   search: string
   dateFrom: string
   dateTo: string
@@ -28,6 +31,7 @@ interface TaskFilterInput {
   assigned_by: string | null
   due_date: string
   target_domains: string[] | null
+  target_course_ids: string[] | null
 }
 
 interface SubmissionsTaskFiltersProps {
@@ -55,6 +59,7 @@ export function matchesSubmissionTask(task: TaskFilterInput, filters: Submission
     const openToAll = targets.length === 0 || targets.includes('General')
     if (!openToAll && !targets.includes(filters.domain)) return false
   }
+  if (!matchesProgramFilter(task.target_course_ids, filters.programId)) return false
 
   const query = filters.search.trim().toLowerCase()
   if (query) {
@@ -113,6 +118,11 @@ export function SubmissionsTaskFilters({
             ))}
           </SelectContent>
         </Select>
+        <ProgramFilter
+          value={filters.programId}
+          onChange={(programId) => onChange('programId', programId)}
+          className="w-full sm:w-44"
+        />
       </div>
       <FilterPills
         aria-label="Task time"

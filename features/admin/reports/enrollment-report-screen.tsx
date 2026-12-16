@@ -6,6 +6,7 @@ import { FileDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { useGetAllStudents } from '@/services/students/use-get-students'
+import { useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { localToday } from '@/utils/meeting-time'
 import { earliestEnrollmentDate } from '../dashboard/enrollment-groups'
 import { EnrollmentReportDocument } from './enrollment-report-document'
@@ -14,20 +15,24 @@ import { parseReportQuery, reportGroups, reportScopeLabel } from './enrollment-r
 export function EnrollmentReportScreen() {
   const params = useSearchParams()
   const { data: students = [], isLoading } = useGetAllStudents()
+  const { data: enrollments = [], isLoading: loadingEnrollments } = useGetCourseEnrollments()
   const generatedOn = localToday()
   const fallbackFrom = earliestEnrollmentDate(students) || generatedOn
   const query = parseReportQuery(params, fallbackFrom, generatedOn)
-  const groups = reportGroups(students, query)
+  const enrolledIds = new Set(
+    enrollments.filter((row) => row.course_id === query.programId).map((row) => row.student_id)
+  )
+  const groups = reportGroups(students, query, enrolledIds)
   const printed = useRef(false)
 
   useEffect(() => {
-    if (isLoading || printed.current) return
+    if (isLoading || loadingEnrollments || printed.current) return
     printed.current = true
     const timer = window.setTimeout(() => window.print(), 600)
     return () => window.clearTimeout(timer)
-  }, [isLoading])
+  }, [isLoading, loadingEnrollments])
 
-  if (isLoading) return <LoadingSkeleton />
+  if (isLoading || loadingEnrollments) return <LoadingSkeleton />
 
   return (
     <div>

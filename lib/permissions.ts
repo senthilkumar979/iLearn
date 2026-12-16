@@ -126,6 +126,7 @@ export function canAccessAdminPath(
     return true
   }
   if (user.role !== 'Executive') return false
+  if (pathname.startsWith(ROUTES.admin.courses)) return true
   if (ADMIN_ONLY_PREFIXES.some((p) => pathname.startsWith(p))) return false
   const section = sectionForAdminPath(pathname)
   if (!section) return false

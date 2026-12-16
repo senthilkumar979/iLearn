@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DOMAIN_INTERESTS, type DomainInterest } from '@/lib/constants'
 
 export type MeetingTimeFilter = 'today' | 'past'
@@ -19,6 +20,7 @@ export type MeetingAttendanceFilter = 'all' | 'mandatory' | 'optional'
 export interface MeetingsFiltersState {
   time: MeetingTimeFilter
   domain: MeetingDomainFilter
+  programId: string
   attendance: MeetingAttendanceFilter
   search: string
   dateFrom: string
@@ -29,10 +31,7 @@ interface MeetingsFiltersProps {
   filters: MeetingsFiltersState
   todayCount: number
   pastCount: number
-  onChange: <K extends keyof MeetingsFiltersState>(
-    key: K,
-    value: MeetingsFiltersState[K]
-  ) => void
+  onChange: <K extends keyof MeetingsFiltersState>(key: K, value: MeetingsFiltersState[K]) => void
 }
 
 const DOMAIN_OPTIONS = [
@@ -102,6 +101,12 @@ export function MeetingsFilters({
             ))}
           </SelectContent>
         </Select>
+
+        <ProgramFilter
+          value={filters.programId}
+          onChange={(programId) => onChange('programId', programId)}
+          className="w-44"
+        />
 
         <Select
           value={filters.attendance}

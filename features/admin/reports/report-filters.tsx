@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DEPARTMENTS, DOMAIN_INTERESTS } from '@/lib/constants'
 import { cn } from '@/utils/cn'
 
@@ -24,6 +25,7 @@ interface ReportFiltersProps {
   studentId: string
   department: string
   domain: string
+  courseId: string
   students: StudentOption[]
   canExport: boolean
   onFullReportChange: (full: boolean) => void
@@ -32,6 +34,7 @@ interface ReportFiltersProps {
   onStudentChange: (studentId: string) => void
   onDepartmentChange: (department: string) => void
   onDomainChange: (domain: string) => void
+  onCourseChange: (courseId: string) => void
   onExport: () => void
 }
 
@@ -42,6 +45,7 @@ export function ReportFilters({
   studentId,
   department,
   domain,
+  courseId,
   students,
   canExport,
   onFullReportChange,
@@ -50,6 +54,7 @@ export function ReportFilters({
   onStudentChange,
   onDepartmentChange,
   onDomainChange,
+  onCourseChange,
   onExport,
 }: ReportFiltersProps) {
   return (
@@ -160,6 +165,7 @@ export function ReportFilters({
             ))}
           </SelectContent>
         </Select>
+        <ProgramFilter value={courseId} onChange={onCourseChange} />
         <Button
           variant="outline"
           size="sm"

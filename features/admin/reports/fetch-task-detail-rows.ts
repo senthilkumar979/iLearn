@@ -24,6 +24,7 @@ interface FetchTaskDetailParams {
   toMonth: string
   department: string
   domain: string
+  courseId: string
   studentId: string
 }
 
@@ -35,11 +36,12 @@ export async function fetchTaskDetailRows({
   toMonth,
   department,
   domain,
+  courseId,
   studentId,
 }: FetchTaskDetailParams): Promise<TaskDetailRow[]> {
   let tasksQuery = supabase
     .from('tasks')
-    .select('id, title, due_date, target_domains, target_student_ids')
+    .select('id, title, due_date, target_domains, target_student_ids, target_course_ids')
     .order('due_date', { ascending: false })
 
   if (!fullReport) {
@@ -60,9 +62,25 @@ export async function fetchTaskDetailRows({
     )
   if (submissionsError) throw submissionsError
 
-  let scoped = students
+  const { data: enrollments, error: enrollmentError } = await supabase
+    .from('student_course_enrollments')
+    .select('student_id, course_id')
+  if (enrollmentError) throw enrollmentError
+
+  const coursesByStudent = new Map<string, string[]>()
+  for (const row of enrollments ?? []) {
+    const current = coursesByStudent.get(row.student_id) ?? []
+    current.push(row.course_id)
+    coursesByStudent.set(row.student_id, current)
+  }
+
+  let scoped = students.map((student) => ({
+    ...student,
+    courseIds: coursesByStudent.get(student.id) ?? [],
+  }))
   if (department) scoped = scoped.filter((s) => s.department === department)
   if (domain) scoped = scoped.filter((s) => s.domain_interest === domain)
+  if (courseId) scoped = scoped.filter((s) => s.courseIds.includes(courseId))
   if (studentId) scoped = scoped.filter((s) => s.id === studentId)
 
   return buildTaskDetailRows(scoped, tasks, submissions ?? [])

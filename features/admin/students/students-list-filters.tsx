@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SearchBar } from '@/components/shared/forms/search-bar'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { Button } from '@/components/ui/button'
 import { UserPlus } from 'lucide-react'
 import { DEPARTMENTS, DOMAIN_INTERESTS } from '@/lib/constants'
@@ -19,12 +20,14 @@ interface StudentsListFiltersProps {
   isActiveFilter: 'all' | EnrollmentStatus
   department: string
   domainInterest: string
+  programId: string
   canWrite: boolean
   onSearchChange: (v: string) => void
   onStudentCategoryChange: (v: string) => void
   onIsActiveFilterChange: (v: 'all' | EnrollmentStatus) => void
   onDepartmentChange: (v: string) => void
   onDomainInterestChange: (v: string) => void
+  onProgramChange: (v: string) => void
   onAddClick: () => void
 }
 
@@ -34,12 +37,14 @@ export function StudentsListFilters({
   isActiveFilter,
   department,
   domainInterest,
+  programId,
   canWrite,
   onSearchChange,
   onStudentCategoryChange,
   onIsActiveFilterChange,
   onDepartmentChange,
   onDomainInterestChange,
+  onProgramChange,
   onAddClick,
 }: StudentsListFiltersProps) {
   return (
@@ -72,9 +77,7 @@ export function StudentsListFilters({
       </Select>
       <Select
         value={isActiveFilter}
-        onValueChange={(v) =>
-          onIsActiveFilterChange((v as 'all' | EnrollmentStatus) ?? 'all')
-        }
+        onValueChange={(v) => onIsActiveFilterChange((v as 'all' | EnrollmentStatus) ?? 'all')}
       >
         <SelectTrigger className="w-36">
           <SelectValue placeholder="All status">
@@ -130,6 +133,7 @@ export function StudentsListFilters({
           ))}
         </SelectContent>
       </Select>
+      <ProgramFilter value={programId} onChange={onProgramChange} className="w-44" />
       {canWrite ? (
         <div className="sm:ml-auto">
           <Button onClick={onAddClick}>

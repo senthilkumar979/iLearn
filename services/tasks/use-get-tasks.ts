@@ -20,9 +20,13 @@ export function useGetTasks() {
   })
 }
 
-export function useGetStudentTasks(studentId: string, domainInterest: string | null) {
+export function useGetStudentTasks(
+  studentId: string,
+  domainInterest: string | null,
+  courseIds: string[] = []
+) {
   return useQuery({
-    queryKey: [QUERY_KEYS.tasks, 'student', studentId, domainInterest],
+    queryKey: [QUERY_KEYS.tasks, 'student', studentId, domainInterest, courseIds],
     queryFn: async () => {
       const supabase = getSupabaseBrowserClient()
       const { data, error } = await supabase
@@ -36,8 +40,9 @@ export function useGetStudentTasks(studentId: string, domainInterest: string | n
           {
             targetDomains: task.target_domains,
             targetStudentIds: task.target_student_ids,
+            targetCourseIds: task.target_course_ids,
           },
-          { id: studentId, domainInterest }
+          { id: studentId, domainInterest, courseIds }
         )
       )
     },

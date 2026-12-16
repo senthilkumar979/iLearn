@@ -27,6 +27,7 @@ export const ROUTES = {
   admin: {
     dashboard: '/admin/dashboard',
     students: '/admin/students',
+    courses: '/admin/courses',
     meetings: '/admin/meetings',
     attendance: '/admin/attendance',
     tasks: '/admin/tasks',
@@ -53,6 +54,8 @@ export const APP_LOGO = '/logo.webp'
 
 export const QUERY_KEYS = {
   students: 'students',
+  courses: 'courses',
+  courseEnrollments: 'course-enrollments',
   admins: 'admins',
   meetings: 'meetings',
   attendance: 'attendance',

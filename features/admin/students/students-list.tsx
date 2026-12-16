@@ -22,6 +22,7 @@ export function StudentsList() {
   const [search, setSearch] = useState('')
   const [department, setDepartment] = useState('')
   const [domainInterest, setDomainInterest] = useState('')
+  const [programId, setProgramId] = useState('')
   const [studentCategory, setStudentCategory] = useState('')
   const [isActiveFilter, setIsActiveFilter] = useState<'all' | EnrollmentStatus>('all')
   const [addOpen, setAddOpen] = useState(false)
@@ -33,6 +34,7 @@ export function StudentsList() {
     search: debouncedSearch,
     department: department || undefined,
     domainInterest: domainInterest || undefined,
+    courseId: programId || undefined,
     studentCategory: studentCategory || undefined,
     enrollment: isActiveFilter === 'all' ? undefined : isActiveFilter,
     page: pagination.page,
@@ -45,6 +47,7 @@ export function StudentsList() {
     search ||
     department ||
     domainInterest ||
+    programId ||
     studentCategory ||
     isActiveFilter !== 'all'
   )
@@ -61,6 +64,7 @@ export function StudentsList() {
         isActiveFilter={isActiveFilter}
         department={department}
         domainInterest={domainInterest}
+        programId={programId}
         canWrite={canWrite}
         onSearchChange={(v) => {
           setSearch(v)
@@ -80,6 +84,10 @@ export function StudentsList() {
         }}
         onDomainInterestChange={(v) => {
           setDomainInterest(v)
+          resetPage()
+        }}
+        onProgramChange={(v) => {
+          setProgramId(v)
           resetPage()
         }}
         onAddClick={() => setAddOpen(true)}

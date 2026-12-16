@@ -6,6 +6,8 @@ import { StudentStats } from '@/features/student/dashboard/student-stats'
 import { DashboardBlogs } from '@/features/blogs/dashboard-blogs'
 import { useGetMeetings } from '@/services/meetings/use-get-meetings'
 import { useGetStudentTasks } from '@/services/tasks/use-get-tasks'
+import { useStudentCourseIds } from '@/services/courses/use-get-courses'
+import { isMeetingForStudent } from '@/utils/meeting-audience'
 import type { SubmissionStatus } from '@/types/supabase.types'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { EmptyState } from '@/components/shared/feedback/empty-state'
@@ -18,15 +20,28 @@ import { ROUTES } from '@/lib/constants'
 
 export default function StudentDashboardPage() {
   const { user } = useAuthStore()
+  const { courseIds } = useStudentCourseIds(user?.id)
   const { data: meetingsRaw = [], isLoading: loadingMeetings } = useGetMeetings('today')
   const { data: tasks = [], isLoading: loadingTasks } = useGetStudentTasks(
     user?.id ?? '',
-    user?.domainInterest ?? null
+    user?.domainInterest ?? null,
+    courseIds
   )
 
   if (!user) return null
 
-  const meetings = meetingsRaw.filter((m) => m.meeting_date === localToday())
+  const meetings = meetingsRaw.filter(
+    (m) =>
+      m.meeting_date === localToday() &&
+      isMeetingForStudent(
+        {
+          targetDomains: m.target_domains,
+          targetStudentIds: m.target_student_ids,
+          targetCourseIds: m.target_course_ids,
+        },
+        { id: user.id, domainInterest: user.domainInterest, courseIds }
+      )
+  )
 
   const pendingTasks = tasks
     .filter((t) => {

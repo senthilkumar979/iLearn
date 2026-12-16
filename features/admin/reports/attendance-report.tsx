@@ -31,6 +31,7 @@ import { attendanceSummaryExportRows } from './report-export-rows'
 export function AttendanceReport() {
   const [department, setDepartment] = useState('')
   const [domain, setDomain] = useState('')
+  const [courseId, setCourseId] = useState('')
   const [studentId, setStudentId] = useState('')
   const [fullReport, setFullReport] = useState(false)
   const [fromMonth, setFromMonth] = useState(currentMonthValue)
@@ -41,7 +42,7 @@ export function AttendanceReport() {
   const periodKey = reportPeriodLabel(fullReport, fromMonth, toMonth)
 
   const { data, isLoading } = useQuery({
-    queryKey: [QUERY_KEYS.reportsAttendance, periodKey, department, domain, studentId],
+    queryKey: [QUERY_KEYS.reportsAttendance, periodKey, department, domain, courseId, studentId],
     queryFn: () =>
       fetchAttendanceDetailRows({
         supabase: getSupabaseBrowserClient(),
@@ -51,6 +52,7 @@ export function AttendanceReport() {
         studentId,
         department,
         domain,
+        courseId,
       }),
   })
 
@@ -82,6 +84,7 @@ export function AttendanceReport() {
         studentId={studentId}
         department={department}
         domain={domain}
+        courseId={courseId}
         students={students}
         canExport={rows.length > 0}
         onFullReportChange={(v) => {
@@ -107,6 +110,10 @@ export function AttendanceReport() {
         }}
         onDomainChange={(v) => {
           setDomain(v)
+          resetPage()
+        }}
+        onCourseChange={(v) => {
+          setCourseId(v)
           resetPage()
         }}
         onExport={handleExport}

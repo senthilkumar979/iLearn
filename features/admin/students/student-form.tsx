@@ -19,6 +19,7 @@ import {
 } from '@/lib/validations/student'
 import { useCreateStudent } from '@/services/students/use-create-student'
 import { useUpdateStudent } from '@/services/students/use-update-student'
+import { useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import type { IStudentEntity } from '@/services/students'
 import { getErrorMessage } from '@/utils/form'
 import { getEnrollmentStatus } from '@/lib/enrollment'
@@ -33,6 +34,7 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
   const isEdit = !!student
   const { mutateAsync: createStudent, isPending: creating } = useCreateStudent()
   const { mutateAsync: updateStudent, isPending: updating } = useUpdateStudent()
+  const { isSuccess: enrollmentsReady } = useGetCourseEnrollments()
   const isLoading = creating || updating
 
   const {
@@ -61,6 +63,7 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
             companyRole: '',
             companyLocation: '',
             companyJoinedAt: '',
+            courseIds: [] as string[],
           }
         : {}),
     },
@@ -88,6 +91,7 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
       companyRole: student.company_role ?? '',
       companyLocation: student.company_location ?? '',
       companyJoinedAt: student.company_joined_at ?? '',
+      courseIds: [],
     })
   }, [student, reset])
 
@@ -153,7 +157,14 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
         }}
       />
 
-      {isEdit && <StudentFormEditSection control={control} setValue={setValue} errors={errors} />}
+      {isEdit && student ? (
+        <StudentFormEditSection
+          studentId={student.id}
+          control={control}
+          setValue={setValue}
+          errors={errors}
+        />
+      ) : null}
 
       {!isEdit && (
         <FormFieldWrapper
@@ -162,12 +173,17 @@ export function StudentForm({ student, onSuccess }: StudentFormProps) {
           error={'password' in errors ? errors.password : undefined}
           required
         >
-          <Input id="password" type="password" placeholder="Min. 8 characters" {...register('password')} />
+          <Input
+            id="password"
+            type="password"
+            placeholder="Min. 8 characters"
+            {...register('password')}
+          />
         </FormFieldWrapper>
       )}
 
       <div className="flex justify-end gap-2 pt-2">
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" disabled={isLoading || (isEdit && !enrollmentsReady)}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isEdit ? 'Save Changes' : 'Create Student'}
         </Button>

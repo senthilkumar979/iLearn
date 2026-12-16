@@ -51,6 +51,8 @@ export function StudentsTable({ data, readOnly = false }: StudentsTableProps) {
     {
       key: 'name',
       header: 'Student',
+      headerClassName: 'w-full min-w-56',
+      className: 'w-full min-w-56 whitespace-normal',
       cell: (row) => (
         <div className="flex items-center gap-3">
           <UserAvatar name={row.full_name} avatarUrl={row.avatar_url} size="sm" />
@@ -84,6 +86,8 @@ export function StudentsTable({ data, readOnly = false }: StudentsTableProps) {
     {
       key: 'status',
       header: 'Status',
+      headerClassName: 'w-72 min-w-72',
+      className: 'w-72 min-w-72 whitespace-normal',
       cell: (row) => (
         <EnrollmentStatusLabel
           is_active={row.is_active}
@@ -92,6 +96,7 @@ export function StudentsTable({ data, readOnly = false }: StudentsTableProps) {
           companyRole={row.company_role}
           companyLocation={row.company_location}
           companyJoinedAt={row.company_joined_at}
+          className="max-w-none"
         />
       ),
     },

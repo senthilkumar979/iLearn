@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SearchBar } from '@/components/shared/forms/search-bar'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DEPARTMENTS, DOMAIN_INTERESTS } from '@/lib/constants'
 
 interface SubmissionsFiltersProps {
@@ -15,12 +16,14 @@ interface SubmissionsFiltersProps {
   statusFilter: string
   departmentFilter: string
   domainFilter: string
+  programId: string
   total: number
   resultLabel: string
   onSearchChange: (value: string) => void
   onStatusChange: (value: string) => void
   onDepartmentChange: (value: string) => void
   onDomainChange: (value: string) => void
+  onProgramChange: (value: string) => void
 }
 
 export function SubmissionsFilters({
@@ -28,12 +31,14 @@ export function SubmissionsFilters({
   statusFilter,
   departmentFilter,
   domainFilter,
+  programId,
   total,
   resultLabel,
   onSearchChange,
   onStatusChange,
   onDepartmentChange,
   onDomainChange,
+  onProgramChange,
 }: SubmissionsFiltersProps) {
   return (
     <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -97,6 +102,8 @@ export function SubmissionsFilters({
           ))}
         </SelectContent>
       </Select>
+
+      <ProgramFilter value={programId} onChange={onProgramChange} className="w-full sm:w-44" />
 
       <p className="text-muted-foreground text-sm sm:ml-auto">
         {total} {resultLabel}

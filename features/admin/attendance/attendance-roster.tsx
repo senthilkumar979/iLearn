@@ -9,6 +9,7 @@ import { UserAvatar } from '@/components/shared/data-display/user-avatar'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { EmptyState } from '@/components/shared/feedback/empty-state'
 import { useGetAllStudents } from '@/services/students/use-get-students'
+import { courseIdsByStudent, useGetCourseEnrollments } from '@/services/courses/use-get-courses'
 import { useGetAttendanceByMeeting } from '@/services/attendance/use-get-attendance'
 import { useMarkAttendance } from '@/services/attendance/use-mark-attendance'
 import { exportToCSV } from '@/utils/export'
@@ -43,6 +44,7 @@ interface AttendanceRosterProps {
   meetingDate: string
   targetDomains?: string[] | null
   targetStudentIds?: string[] | null
+  targetCourseIds?: string[] | null
 }
 
 export function AttendanceRoster({
@@ -51,10 +53,13 @@ export function AttendanceRoster({
   meetingDate,
   targetDomains,
   targetStudentIds,
+  targetCourseIds,
 }: AttendanceRosterProps) {
   const { user } = useAuthStore()
   const canWrite = canMutate(user)
   const { data: allStudents = [], isLoading: loadingStudents } = useGetAllStudents()
+  const { data: enrollments = [] } = useGetCourseEnrollments()
+  const coursesByStudent = courseIdsByStudent(enrollments)
   const { data: existing = [], isLoading: loadingAttendance } = useGetAttendanceByMeeting(meetingId)
   const { mutateAsync: markAttendance, isPending: saving } = useMarkAttendance()
 
@@ -66,11 +71,11 @@ export function AttendanceRoster({
         (s) =>
           isRosterStudent(s) &&
           isMeetingForStudent(
-            { targetDomains, targetStudentIds },
-            { id: s.id, domainInterest: s.domain_interest }
+            { targetDomains, targetStudentIds, targetCourseIds },
+            { id: s.id, domainInterest: s.domain_interest, courseIds: coursesByStudent.get(s.id) }
           )
       ),
-    [allStudents, targetDomains, targetStudentIds]
+    [allStudents, coursesByStudent, targetDomains, targetStudentIds, targetCourseIds]
   )
 
   const existingMap = useMemo(

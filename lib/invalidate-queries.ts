@@ -11,6 +11,7 @@ export function invalidateStudents(qc: QueryClient) {
     invalidate(qc, QUERY_KEYS.students),
     invalidate(qc, QUERY_KEYS.admins),
     invalidate(qc, QUERY_KEYS.dashboardStats),
+    invalidate(qc, QUERY_KEYS.courseEnrollments),
   ])
 }
 

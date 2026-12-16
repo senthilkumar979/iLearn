@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react'
 import { DOMAIN_INTERESTS } from '@/lib/constants'
 import { Input } from '@/components/ui/input'
 import { useGetAllStudents } from '@/services/students/use-get-students'
+import { AudienceCourseChips } from './audience-course-chips'
 import { cn } from '@/utils/cn'
 import type { MeetingDomain } from '@/utils/meeting-audience'
 
@@ -13,8 +14,10 @@ export type AudienceDomain = MeetingDomain
 interface AudiencePickerProps {
   domains: AudienceDomain[]
   studentIds: string[]
+  courseIds: string[]
   onDomainsChange: (domains: AudienceDomain[]) => void
   onStudentIdsChange: (ids: string[]) => void
+  onCourseIdsChange: (ids: string[]) => void
   label?: string
   description?: string
   error?: { message?: string }
@@ -23,16 +26,17 @@ interface AudiencePickerProps {
 export function AudiencePicker({
   domains,
   studentIds,
+  courseIds,
   onDomainsChange,
   onStudentIdsChange,
+  onCourseIdsChange,
   label = 'Audience',
-  description =
-    'All students, General (everyone), domain groups, and/or specific people. Groups and people combine.',
+  description = 'All students, General, domain groups, programs, and/or specific people. These combine.',
   error,
 }: AudiencePickerProps) {
   const { data: students = [], isLoading } = useGetAllStudents()
   const [query, setQuery] = useState('')
-  const isAll = domains.length === 0 && studentIds.length === 0
+  const isAll = domains.length === 0 && studentIds.length === 0 && courseIds.length === 0
 
   const selectedStudents = useMemo(
     () => students.filter((s) => studentIds.includes(s.id)),
@@ -56,6 +60,7 @@ export function AudiencePicker({
   function selectAll() {
     onDomainsChange([])
     onStudentIdsChange([])
+    onCourseIdsChange([])
     setQuery('')
   }
 
@@ -122,6 +127,8 @@ export function AudiencePicker({
           )
         })}
       </div>
+
+      <AudienceCourseChips courseIds={courseIds} onCourseIdsChange={onCourseIdsChange} />
 
       <div className="space-y-2">
         <p className="text-muted-foreground text-xs font-medium">Add specific people</p>

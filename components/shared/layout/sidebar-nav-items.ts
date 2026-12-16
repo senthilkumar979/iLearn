@@ -14,7 +14,12 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { ROUTES } from '@/lib/constants'
-import { canViewSection, isFullAdmin, type AdminSection, type PermissionUser } from '@/lib/permissions'
+import {
+  canViewSection,
+  isFullAdmin,
+  type AdminSection,
+  type PermissionUser,
+} from '@/lib/permissions'
 import type { UserRole } from '@/types/supabase.types'
 
 export interface NavItem {
@@ -22,7 +27,7 @@ export interface NavItem {
   href: string
   icon: LucideIcon
   badge?: string
-  section?: AdminSection | 'adminOnly' | 'adminRoleOnly'
+  section?: AdminSection | 'adminOnly' | 'adminRoleOnly' | 'courses'
 }
 
 export interface NavSection {
@@ -45,6 +50,7 @@ export const ADMIN_NAV: NavSection[] = [
     title: 'Management',
     items: [
       { label: 'Students', href: ROUTES.admin.students, icon: Users, section: 'adminOnly' },
+      { label: 'Programs', href: ROUTES.admin.courses, icon: BookOpen, section: 'courses' },
       { label: 'Team', href: ROUTES.admin.admins, icon: UsersRound, section: 'adminRoleOnly' },
       { label: 'Meetings', href: ROUTES.admin.meetings, icon: CalendarDays, section: 'meetings' },
       {
@@ -97,6 +103,9 @@ function filterAdminNav(user: PermissionUser): NavSection[] {
       if (!item.section) return true
       if (item.section === 'adminRoleOnly') return isFullAdmin(user)
       if (item.section === 'adminOnly') return isFullAdmin(user) || user.role === 'Staff'
+      if (item.section === 'courses') {
+        return isFullAdmin(user) || user.role === 'Staff' || user.role === 'Executive'
+      }
       return canViewSection(user, item.section)
     }),
   })).filter((section) => section.items.length > 0)

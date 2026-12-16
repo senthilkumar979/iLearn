@@ -15,6 +15,7 @@ import { useGetMeetings } from '@/services/meetings/use-get-meetings'
 import { useDeleteMeeting } from '@/services/meetings/use-delete-meeting'
 import { useAuthStore } from '@/store/auth-store'
 import { canMutate } from '@/lib/permissions'
+import { matchesProgramFilter } from '@/utils/meeting-audience'
 import type { IMeetingEntity } from '@/services/meetings'
 
 function matchesDomain(meeting: IMeetingEntity, domain: MeetingsFiltersState['domain']) {
@@ -36,9 +37,7 @@ function matchesAttendance(
 function matchesSearch(meeting: IMeetingEntity, search: string) {
   const q = search.trim().toLowerCase()
   if (!q) return true
-  return (
-    meeting.title.toLowerCase().includes(q) || meeting.handled_by.toLowerCase().includes(q)
-  )
+  return meeting.title.toLowerCase().includes(q) || meeting.handled_by.toLowerCase().includes(q)
 }
 
 function matchesDateRange(meeting: IMeetingEntity, from: string, to: string) {
@@ -56,6 +55,7 @@ export function MeetingsList() {
   const [filters, setFilters] = useState<MeetingsFiltersState>({
     time: 'today',
     domain: 'All',
+    programId: '',
     attendance: 'all',
     search: '',
     dateFrom: '',
@@ -78,6 +78,7 @@ export function MeetingsList() {
       today.filter(
         (m) =>
           matchesDomain(m, filters.domain) &&
+          matchesProgramFilter(m.target_course_ids, filters.programId) &&
           matchesAttendance(m, filters.attendance) &&
           matchesSearch(m, filters.search) &&
           matchesDateRange(m, filters.dateFrom, filters.dateTo)
@@ -89,6 +90,7 @@ export function MeetingsList() {
       past.filter(
         (m) =>
           matchesDomain(m, filters.domain) &&
+          matchesProgramFilter(m.target_course_ids, filters.programId) &&
           matchesAttendance(m, filters.attendance) &&
           matchesSearch(m, filters.search) &&
           matchesDateRange(m, filters.dateFrom, filters.dateTo)
@@ -135,7 +137,10 @@ export function MeetingsList() {
           icon={CalendarDays}
           title={filters.time === 'today' ? 'No meetings today' : 'No past meetings'}
           description={
-            filters.search || filters.domain !== 'All' || filters.attendance !== 'all'
+            filters.search ||
+            filters.domain !== 'All' ||
+            !!filters.programId ||
+            filters.attendance !== 'all'
               ? 'Try adjusting your filters'
               : filters.time === 'today'
                 ? 'Create a meeting or check back for scheduled sessions'

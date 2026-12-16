@@ -37,6 +37,7 @@ export const updateStudentSchema = z
     companyRole: z.string().optional().or(z.literal('')),
     companyLocation: z.string().optional().or(z.literal('')),
     companyJoinedAt: z.string().optional().or(z.literal('')),
+    courseIds: z.array(z.string().uuid()).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.role === 'Executive' && data.sectionPermissions.length === 0) {

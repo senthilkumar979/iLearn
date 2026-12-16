@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { requirePermission } from '@/lib/api/require-admin'
-import { toDbTargetDomains, toDbTargetStudentIds } from '@/utils/meeting-audience'
+import {
+  toDbTargetCourseIds,
+  toDbTargetDomains,
+  toDbTargetStudentIds,
+} from '@/utils/meeting-audience'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission('meetings')
@@ -19,6 +23,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     attendanceMandatory,
     targetDomains,
     targetStudentIds,
+    targetCourseIds,
   } = body
 
   if (!title || !handledBy || !meetingDate || !startTime || !endTime) {
@@ -30,6 +35,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   )
   const studentIds = toDbTargetStudentIds(
     Array.isArray(targetStudentIds) ? (targetStudentIds as string[]) : undefined
+  )
+  const courseIds = toDbTargetCourseIds(
+    Array.isArray(targetCourseIds) ? (targetCourseIds as string[]) : undefined
   )
 
   const { data, error } = await auth.supabase
@@ -45,6 +53,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       attendance_mandatory: attendanceMandatory !== false,
       target_domains: domains,
       target_student_ids: studentIds,
+      target_course_ids: courseIds,
     })
     .eq('id', id)
     .select('id')

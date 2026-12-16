@@ -11,4 +11,5 @@ export const EMPTY_MEETING: MeetingInput = {
   attendanceMandatory: true,
   targetDomains: [],
   targetStudentIds: [],
+  targetCourseIds: [],
 }

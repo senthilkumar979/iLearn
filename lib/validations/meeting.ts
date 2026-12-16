@@ -16,6 +16,7 @@ export const meetingSchema = z
     attendanceMandatory: z.boolean(),
     targetDomains: z.array(z.enum(DOMAIN_INTERESTS)),
     targetStudentIds: z.array(z.string().uuid()),
+    targetCourseIds: z.array(z.string().uuid()),
   })
   .refine(
     (data) => {

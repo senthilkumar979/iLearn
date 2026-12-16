@@ -1,4 +1,5 @@
 import type { ContentTables } from '@/types/database.content-tables'
+import type { CourseTables } from '@/types/database.course-tables'
 import type { AttendanceStatus, SubmissionStatus, UserRole } from '@/types/enums'
 
 export type { AttendanceStatus, SubmissionStatus, UserRole }
@@ -77,6 +78,7 @@ export interface Database {
           attendance_mandatory: boolean
           target_domains: string[] | null
           target_student_ids: string[] | null
+          target_course_ids: string[] | null
           created_by: string
           created_at: string
         }
@@ -92,6 +94,7 @@ export interface Database {
           attendance_mandatory?: boolean
           target_domains?: string[] | null
           target_student_ids?: string[] | null
+          target_course_ids?: string[] | null
           created_by: string
           created_at?: string
         }
@@ -106,6 +109,7 @@ export interface Database {
           attendance_mandatory?: boolean
           target_domains?: string[] | null
           target_student_ids?: string[] | null
+          target_course_ids?: string[] | null
         }
       }
       attendance: {
@@ -137,6 +141,7 @@ export interface Database {
           due_date: string
           target_domains: string[] | null
           target_student_ids: string[] | null
+          target_course_ids: string[] | null
           created_by: string
           created_at: string
         }
@@ -148,6 +153,7 @@ export interface Database {
           due_date: string
           target_domains?: string[] | null
           target_student_ids?: string[] | null
+          target_course_ids?: string[] | null
           created_by: string
           created_at?: string
         }
@@ -158,9 +164,11 @@ export interface Database {
           due_date?: string
           target_domains?: string[] | null
           target_student_ids?: string[] | null
+          target_course_ids?: string[] | null
         }
       }
-    } & ContentTables
+    } & ContentTables &
+      CourseTables
     Views: Record<string, never>
     Functions: {
       get_my_role: {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FileDown } from 'lucide-react'
 import {
   Select,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ProgramFilter } from '@/components/shared/forms/program-filter'
 import { DEPARTMENTS, DOMAIN_INTERESTS } from '@/lib/constants'
 import { localToday } from '@/utils/meeting-time'
 import type { IStudentEntity } from '@/services/students'
@@ -27,6 +28,7 @@ const SCOPE_LABEL: Record<ReportScope, string> = {
   'non-ssm': 'Non SSM',
   domain: 'Domain',
   department: 'Department',
+  program: 'Program',
 }
 
 interface EnrollmentReportControlsProps {
@@ -41,35 +43,37 @@ export function EnrollmentReportControls({ students, disabled }: EnrollmentRepor
   const [scope, setScope] = useState<ReportScope>('all')
   const [domain, setDomain] = useState<string>(DOMAIN_INTERESTS[0])
   const [department, setDepartment] = useState<string>(DEPARTMENTS[0])
-
-  useEffect(() => {
-    if (fromDate || !students.length) return
-    setFromDate(earliestEnrollmentDate(students))
-  }, [fromDate, students])
+  const [programId, setProgramId] = useState('')
+  const reportFrom = fromDate || earliestEnrollmentDate(students)
 
   function exportPdf() {
     const query: EnrollmentReportQuery = {
-      from: fromDate || earliestEnrollmentDate(students) || today,
+      from: reportFrom || today,
       to: toDate || today,
       scope,
       domain,
       department,
+      programId,
     }
-    window.open(
-      `/print/enrollment-report?${reportSearch(query)}`,
-      '_blank',
-      'noopener,noreferrer'
-    )
+    window.open(`/print/enrollment-report?${reportSearch(query)}`, '_blank', 'noopener,noreferrer')
   }
 
   return (
     <div className="border-border bg-muted/30 space-y-3 rounded-xl border p-3">
       <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <DateField label="Report from" value={fromDate} max={toDate || today} onChange={setFromDate} />
-        <DateField label="To" value={toDate} min={fromDate} max={today} onChange={setToDate} />
+        <DateField
+          label="Report from"
+          value={reportFrom}
+          max={toDate || today}
+          onChange={setFromDate}
+        />
+        <DateField label="To" value={toDate} min={reportFrom} max={today} onChange={setToDate} />
         <label className="space-y-1">
           <span className="text-muted-foreground text-xs font-medium">PDF includes</span>
-          <Select value={scope} onValueChange={(value) => setScope((value as ReportScope) ?? 'all')}>
+          <Select
+            value={scope}
+            onValueChange={(value) => setScope((value as ReportScope) ?? 'all')}
+          >
             <SelectTrigger className="w-full">
               <SelectValue>
                 {(value: string | null) => SCOPE_LABEL[(value as ReportScope) ?? 'all']}
@@ -85,7 +89,12 @@ export function EnrollmentReportControls({ students, disabled }: EnrollmentRepor
           </Select>
         </label>
         {scope === 'domain' ? (
-          <ChoiceField label="Domain" value={domain} options={DOMAIN_INTERESTS} onChange={setDomain} />
+          <ChoiceField
+            label="Domain"
+            value={domain}
+            options={DOMAIN_INTERESTS}
+            onChange={setDomain}
+          />
         ) : null}
         {scope === 'department' ? (
           <ChoiceField
@@ -94,6 +103,12 @@ export function EnrollmentReportControls({ students, disabled }: EnrollmentRepor
             options={DEPARTMENTS}
             onChange={setDepartment}
           />
+        ) : null}
+        {scope === 'program' ? (
+          <label className="space-y-1">
+            <span className="text-muted-foreground text-xs font-medium">Program</span>
+            <ProgramFilter value={programId} onChange={setProgramId} className="w-full" />
+          </label>
         ) : null}
       </div>
       <div className="flex justify-end">

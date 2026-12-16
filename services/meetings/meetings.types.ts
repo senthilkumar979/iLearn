@@ -17,4 +17,5 @@ export interface IMeetingMutation {
   targetDomains?: MeetingDomain[]
   /** Specific invitees; empty = none */
   targetStudentIds?: string[]
+  targetCourseIds?: string[]
 }

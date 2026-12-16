@@ -10,6 +10,7 @@ interface FetchAttendanceParams {
   studentId: string
   department: string
   domain: string
+  courseId: string
 }
 
 type ProfileJoin = {
@@ -85,8 +86,18 @@ export async function fetchAttendanceDetailRows({
   studentId,
   department,
   domain,
+  courseId,
 }: FetchAttendanceParams): Promise<AttendanceDetailRow[]> {
   const raw = await fetchAllAttendanceRows(supabase, fullReport, fromMonth, toMonth, studentId)
+  let enrolledIds: Set<string> | null = null
+  if (courseId) {
+    const { data, error } = await supabase
+      .from('student_course_enrollments')
+      .select('student_id')
+      .eq('course_id', courseId)
+    if (error) throw error
+    enrolledIds = new Set((data ?? []).map((row) => row.student_id))
+  }
 
   return raw
     .map((r) => {
@@ -113,6 +124,7 @@ export async function fetchAttendanceDetailRows({
     .filter((r) => {
       if (department && r.department !== department) return false
       if (domain && r.domainInterest !== domain) return false
+      if (enrolledIds && !enrolledIds.has(r.studentId)) return false
       return true
     })
 }

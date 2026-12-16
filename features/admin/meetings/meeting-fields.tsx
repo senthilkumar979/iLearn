@@ -34,14 +34,15 @@ export function MeetingFields<T extends FieldValues = FieldValues>({
   namePrefix = '',
   idPrefix = '',
 }: MeetingFieldsProps<T>) {
-  const path = (field: string) =>
-    (namePrefix ? `${namePrefix}${field}` : field) as Path<T>
+  const path = (field: string) => (namePrefix ? `${namePrefix}${field}` : field) as Path<T>
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name)
 
   const targetDomains =
     (useWatch({ control, name: path('targetDomains') }) as MeetingDomain[] | undefined) ?? []
   const targetStudentIds =
     (useWatch({ control, name: path('targetStudentIds') }) as string[] | undefined) ?? []
+  const targetCourseIds =
+    (useWatch({ control, name: path('targetCourseIds') }) as string[] | undefined) ?? []
   const attendanceMandatory =
     (useWatch({ control, name: path('attendanceMandatory') }) as boolean | undefined) ?? true
 
@@ -156,11 +157,15 @@ export function MeetingFields<T extends FieldValues = FieldValues>({
           <MeetingAudiencePicker
             domains={targetDomains}
             studentIds={targetStudentIds}
+            courseIds={targetCourseIds}
             onDomainsChange={(domains) =>
               setValue(path('targetDomains'), domains as never, { shouldValidate: true })
             }
             onStudentIdsChange={(ids) =>
               setValue(path('targetStudentIds'), ids as never, { shouldValidate: true })
+            }
+            onCourseIdsChange={(ids) =>
+              setValue(path('targetCourseIds'), ids as never, { shouldValidate: true })
             }
             error={errors?.targetDomains ?? errors?.targetStudentIds}
           />

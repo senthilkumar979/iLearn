@@ -58,6 +58,7 @@ export function SubmissionsDashboard() {
           taskId={selectedTaskId}
           targetDomains={selectedTask.target_domains}
           targetStudentIds={selectedTask.target_student_ids}
+          targetCourseIds={selectedTask.target_course_ids}
         />
       </div>
     )
