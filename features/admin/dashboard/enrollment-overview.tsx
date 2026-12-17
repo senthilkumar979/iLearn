@@ -4,7 +4,7 @@ import { Building2, UserCheck, UserX } from 'lucide-react'
 import { FeatureCard } from '@/components/shared/data-display/feature-card'
 import { LoadingSkeleton } from '@/components/shared/feedback/loading-skeleton'
 import { useGetAllStudents } from '@/services/students/use-get-students'
-import { activeWithExecutives, groupStudents, trainingStudents } from './enrollment-groups'
+import { groupStudents } from './enrollment-groups'
 import { EnrollmentReportControls } from './enrollment-report-controls'
 import { EnrollmentStudentList } from './enrollment-student-list'
 
@@ -34,8 +34,7 @@ const CARDS = [
 
 export function EnrollmentOverview() {
   const { data: students = [], isLoading } = useGetAllStudents()
-  const trainees = trainingStudents(students)
-  const groups = activeWithExecutives(students, groupStudents(trainees))
+  const groups = groupStudents(students)
 
   if (isLoading) return <LoadingSkeleton />
 
@@ -44,7 +43,7 @@ export function EnrollmentOverview() {
       <div>
         <h2 className="text-lg font-semibold">Enrollment</h2>
         <p className="text-muted-foreground text-sm">
-          Active, inactive, and company students, with name, department, and domain
+          Active, inactive, and company students and executives, with name, department, and domain
         </p>
       </div>
       <EnrollmentReportControls students={students} disabled={!students.length} />

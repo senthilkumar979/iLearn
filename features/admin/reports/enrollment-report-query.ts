@@ -105,10 +105,6 @@ export function reportGroups(
     if (!matchesScope(student, query, enrolledIds)) continue
     const status = statusOnDate(student, query.to)
     if (!status || !inPeriod(student, status, query.from, query.to)) continue
-    if (student.role === 'Executive') {
-      if (status === 'active') groups.active.push(student)
-      continue
-    }
     groups[status].push(student)
   }
   for (const status of Object.keys(groups) as EnrollmentStatus[]) {
