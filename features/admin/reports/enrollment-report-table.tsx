@@ -11,7 +11,10 @@ function text(value: string | null | undefined) {
 }
 
 export const baseColumns: ReportColumn[] = [
-  { header: 'Student Name', value: (s) => s.full_name },
+  {
+    header: 'Student Name',
+    value: (s) => (s.role === 'Executive' ? `${s.full_name} (Executive)` : s.full_name),
+  },
   { header: 'Department', value: (s) => text(s.department) },
   { header: 'Domain', value: (s) => text(s.domain_interest) },
   { header: 'Category', value: (s) => text(s.student_category) },
